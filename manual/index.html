@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' file: data:">
+<title>Manual de SOC UniFi para KDE Plasma</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 2.5 3v4.5c0 3.4 2.3 6 5.5 7.5 3.2-1.5 5.5-4.1 5.5-7.5V3z' fill='%23338ced'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<header class="cabeza">
+  <a class="marca" href="#inicio">SOC UniFi</a>
+  <nav aria-label="Secciones">
+    <a href="#instalar">Instalar</a>
+    <a href="#clave">API Key</a>
+    <a href="#conectar">Conectar</a>
+    <a href="#usar">Usar</a>
+    <a href="#alertas">Alertas</a>
+    <a href="#configurar">Configurar</a>
+    <a href="#seguridad">Seguridad</a>
+    <a href="#problemas">Problemas</a>
+    <a href="#mantener">Actualizar</a>
+  </nav>
+</header>
+
+<main id="contenido">
+<section id="inicio" class="portada">
+  <div>
+    <h1>La seguridad de tu red UniFi, a la vista en Plasma</h1>
+    <p class="guia">Este manual va desde la instalación hasta el uso diario. Lleva unos diez minutos: instalás los widgets, creás una API Key en tu consola y la pegás en la configuración.</p>
+    <ol class="camino">
+      <li><a href="#instalar">Instalar los dos widgets</a></li>
+      <li><a href="#clave">Crear la API Key en la consola</a></li>
+      <li><a href="#conectar">Conectar el widget</a></li>
+    </ol>
+  </div>
+  <figure>
+    <img src="../capturas/escritorio.png" width="1440" height="900" alt="Escritorio de Plasma con el mapa de ataques abierto y el resumen de bloqueos en la barra de tareas">
+    <figcaption>Un widget en el escritorio y otro en la barra de tareas. Todas las capturas usan datos inventados.</figcaption>
+  </figure>
+</section>
+
+<section id="instalar">
+  <h2>Instalar</h2>
+  <p>Necesitás KDE Plasma 6 en Wayland y una consola UniFi con la aplicación Network 9.0 o más nueva. El equipo tiene que estar en la misma red que la consola, o llegar a ella por VPN.</p>
+
+  <h3>1. Instalá los programas que usa</h3>
+  <p>Casi siempre ya vienen con KDE. Si repetís el comando, no pasa nada.</p>
+  <div class="fichas" data-fichas="Distribución">
+    <section data-ficha="Fedora"><pre><code>sudo dnf install python3 kf6-kpackage kdialog libsecret libnotify</code></pre></section>
+    <section data-ficha="Arch y derivadas"><pre><code>sudo pacman -S --needed python kpackage kdialog libsecret libnotify</code></pre></section>
+    <section data-ficha="Debian, Kubuntu, neon"><pre><code>sudo apt install python3 kpackagetool6 kdialog libsecret-tools libnotify-bin</code></pre></section>
+    <section data-ficha="openSUSE"><pre><code>sudo zypper install python3 kf6-kpackage kdialog secret-tool libnotify-tools</code></pre></section>
+    <section data-ficha="Otra"><p>Instalá, con el gestor de tu distribución, los paquetes que traen los programas <code>python3</code>, <code>kpackagetool6</code>, <code>kdialog</code>, <code>secret-tool</code> y <code>notify-send</code>. El instalador te avisa si falta alguno.</p></section>
+  </div>
+
+  <h3>2. Ejecutá el instalador</h3>
+  <p>Descargá el proyecto, descomprimilo y abrí una terminal en esa carpeta. Usá tu usuario, sin <code>sudo</code>.</p>
+  <div class="armador" id="armador">
+    <fieldset>
+      <legend>Qué querés hacer</legend>
+      <label><input type="checkbox" value="--agregar" checked> Poner los widgets en la barra y en el escritorio</label>
+      <label><input type="checkbox" value="--en-cada-barra"> Tengo varias pantallas: ponerlo en todas las barras</label>
+      <label><input type="checkbox" value="--demo"> Verlo primero con datos inventados</label>
+      <label><input type="checkbox" value="--reiniciar"> Ya lo tenía instalado: actualizar y reiniciar Plasma</label>
+      <label class="enlinea">Dirección de tu consola, si ya la sabés <input type="text" id="consola" placeholder="10.20.30.1" spellcheck="false" autocomplete="off"></label>
+    </fieldset>
+    <pre><code id="orden">bash instalar.sh --agregar</code></pre>
+  </div>
+  <p>El instalador guarda una copia de la disposición de tus paneles antes de agregar algo. Queda en <code>~/.config</code>, con el final <code>.antes-de-unifi-soc</code>.</p>
+
+  <h3>Instalar sin la terminal</h3>
+  <p>Clic derecho en el escritorio, <b>Agregar elementos gráficos</b>, y elegí instalar desde un archivo local. En la carpeta <code>paquetes</code> hay un archivo para cada widget. Después buscá «SOC UniFi» en la misma lista y arrastralo a donde quieras.</p>
+</section>
+
+<section id="clave">
+  <h2>Crear la API Key</h2>
+  <p>La API Key es la clave con la que el widget lee tu consola. Se crea una sola vez, desde el navegador.</p>
+  <div class="pasos" id="pasos">
+    <ol>
+      <li data-marca="entrar"><b>Entrá a tu consola.</b> Abrí en el navegador <code>https://</code> seguido de su dirección local, por ejemplo <code>https://10.20.30.1</code>. Casi siempre es la puerta de enlace de tu red: si no la sabés, <code>ip route</code> la muestra después de «default via». Usá una cuenta de administrador. Es normal que el navegador advierta sobre el certificado: la consola usa uno propio.</li>
+      <li data-marca="menu"><b>Abrí Integrations.</b> Entrá en la aplicación <b>Network</b> y buscá <b>Integrations</b> en el menú.</li>
+      <li data-marca="nueva"><b>Presioná Create New API Key.</b> Se abre un formulario con tres campos.</li>
+      <li data-marca="datos"><b>Completá los datos.</b> En <b>Name</b> poné <code>Widget_KDE</code>. En <b>Description</b>, algo que te ayude a reconocerla, como «Widget de seguridad para KDE».</li>
+      <li data-marca="vence"><b>Elegí el vencimiento.</b> Con <b>Never Expires</b> no la renovás nunca. Con un plazo es más segura, pero al vencer el widget deja de leer hasta que cargues otra.</li>
+      <li data-marca="crear"><b>Presioná Create y copiá la clave.</b> La consola la muestra una sola vez. Dejá esa página abierta hasta terminar el paso siguiente.</li>
+    </ol>
+    <div class="replica" role="img" aria-label="Dibujo del formulario Create New API Key, con los campos Name, Description y Expiry, y el botón Create">
+      <div class="r-dir" data-zona="entrar">https://10.20.30.1</div>
+      <div class="r-cuerpo">
+        <div class="r-menu"><span>Dashboard</span><span>Devices</span><span>Clients</span><span data-zona="menu">Integrations</span></div>
+        <div class="r-hoja">
+          <div class="r-boton" data-zona="nueva">Create New API Key</div>
+          <div data-zona="datos"><div class="r-campo"><small>Name</small>Widget_KDE</div><div class="r-campo"><small>Description</small>Widget de seguridad para KDE</div></div>
+          <div class="r-campo" data-zona="vence"><small>Expiry</small>Never Expires</div>
+          <div class="r-boton r-fuerte" data-zona="crear">Create</div>
+        </div>
+      </div>
+      <p>Dibujo orientativo. En tu consola puede cambiar el aspecto según la versión.</p>
+    </div>
+  </div>
+  <div class="aviso">
+    <h3>Cuidala como una contraseña de administrador</h3>
+    <p>El widget la usa sólo para leer, pero la API de UniFi también permite hacer cambios con ella. No la pegues en un chat, en una captura ni en un archivo del proyecto. Si creés que alguien la vio, borrala en <b>Integrations</b>: deja de funcionar en el momento.</p>
+  </div>
+</section>
+
+<section id="conectar">
+  <h2>Conectar el widget</h2>
+  <div class="dos">
+    <ol>
+      <li>Abrí la configuración con el botón de ajustes del panel, o con clic derecho y <b>Configurar SOC UniFi</b>.</li>
+      <li>En <b>Consola UniFi</b> escribí la dirección, por ejemplo <code>10.20.30.1</code>.</li>
+      <li>Presioná <b>Ingresar…</b> y pegá la API Key en la ventana que se abre. No se ve mientras la escribís.</li>
+      <li>Esperá el mensaje «Conexión correcta» y presioná <b>Aceptar</b>.</li>
+      <li>Si estabas viendo la demostración, destildala.</li>
+    </ol>
+    <figure>
+      <img src="../capturas/configuracion.png" width="813" height="660" alt="Ventana de configuración con la dirección de la consola, el botón para ingresar la API Key y el botón para probar la conexión">
+    </figure>
+  </div>
+  <p>Lo hacés una sola vez: los dos widgets comparten la conexión. La primera lectura trae las últimas 24 horas. Después el historial se completa solo, de a un día por vez, hasta donde la consola lo conserve.</p>
+  <h3>Cambiar la API Key más adelante</h3>
+  <p>Entrá al mismo lugar y presioná <b>Cambiar…</b>. El widget prueba la clave nueva antes de reemplazar la anterior.</p>
+</section>
+
+<section id="usar">
+  <h2>Usar los widgets</h2>
+  <p>El escudo resume el estado de la última hora. En la barra de tareas un clic abre el panel, y el alfiler lo mantiene abierto.</p>
+  <figure class="suelta"><img src="../capturas/barra.png" width="442" height="56" alt="Barra de tareas con el escudo, la cantidad de bloqueos y el texto Ataque en curso"></figure>
+  <ul class="estados">
+    <li class="bien"><b>Verde</b> Sin intrusiones. La consola puede estar bloqueando intentos comunes.</li>
+    <li class="medio"><b>Amarillo</b> Hubo un evento sospechoso.</li>
+    <li class="serio"><b>Naranja</b> Hay un ataque prolongado en curso.</li>
+    <li class="grave"><b>Rojo</b> Hubo un evento preocupante.</li>
+    <li class="nada"><b>Gris</b> No hay datos recientes. El widget no afirma que todo esté bien.</li>
+  </ul>
+  <div class="fichas" data-fichas="Vista">
+    <section data-ficha="Ataques">
+      <figure><img src="../capturas/ataques.png" width="1180" height="740" alt="Vista Ataques: mapa del mundo con arcos hacia tu red, línea de bloqueos y lista de direcciones IP"></figure>
+      <ul>
+        <li><b>Rueda del mouse</b> para acercar o alejar, y arrastrar para mover el mapa.</li>
+        <li><b>Un clic en un país</b> filtra la lista de atacantes. <b>Doble clic</b> lo acerca.</li>
+        <li><b>Un clic en una IP</b> muestra cuántos intentos hizo, desde cuándo, qué puertos probó y qué regla la bloqueó. Desde ahí la copiás, consultás su reputación o dejás de recibir alertas por ella.</li>
+        <li>Los arcos naranjas y la marca <b>Insiste</b> señalan ataques prolongados.</li>
+        <li><b>Con el teclado:</b> flechas para mover, <kbd>+</kbd> y <kbd>-</kbd> para acercar o alejar, <kbd>Esc</kbd> para quitar el filtro.</li>
+      </ul>
+    </section>
+    <section data-ficha="Flujos">
+      <figure><img src="../capturas/flujos.png" width="1180" height="740" alt="Vista Flujos: tabla de conexiones con hora, riesgo, origen, destino, servicio y acción"></figure>
+      <ul>
+        <li><b>Todos, en vivo</b> muestra la última hora y lee cada 10 segundos.</li>
+        <li><b>Bloqueados</b> y <b>Sospechosos y preocupantes</b> usan el periodo que elegiste arriba.</li>
+        <li>El buscador filtra por IP, equipo, puerto o país.</li>
+        <li>La consola puede publicar algunos registros con unos minutos de demora.</li>
+      </ul>
+    </section>
+    <section data-ficha="Actividad">
+      <figure><img src="../capturas/actividad.png" width="1180" height="740" alt="Vista Actividad: gráfico de internet y consumo por aplicación, destino y equipo"></figure>
+      <ul>
+        <li>Pasá el mouse por el gráfico para ver la bajada y la subida de cada momento.</li>
+        <li><b>Aplicaciones</b> indica también qué equipo la usó más.</li>
+      </ul>
+    </section>
+    <section data-ficha="Alertas">
+      <figure><img src="../capturas/alertas.png" width="1180" height="400" alt="Vista Alertas: un ataque prolongado en curso y la regla que lo define"></figure>
+      <ul>
+        <li>Arriba, lo que está pasando ahora. Un clic lleva al país en el mapa.</li>
+        <li>Abajo, las alertas que ya se mandaron.</li>
+      </ul>
+    </section>
+  </div>
+  <h3>Tamaño</h3>
+  <p>Para agrandar o achicar el widget del escritorio, mantené presionado el botón del mouse sobre él y arrastrá un borde. El panel de la barra se ajusta desde sus bordes. En tamaños chicos queda lo esencial.</p>
+</section>
+
+<section id="alertas">
+  <h2>Cuándo avisa</h2>
+  <p>Una red expuesta a internet recibe miles de intentos por día y la consola los bloquea sola. El widget avisa sólo ante un evento preocupante, uno sospechoso o un mismo origen que insiste. Probá con los valores de fábrica:</p>
+  <div class="simulador" id="simulador">
+    <label>Riesgo que asigna la consola <select id="riesgo"><option value="bajo">Bajo</option><option value="sospechoso">Sospechoso</option><option value="preocupante">Preocupante</option></select></label>
+    <label>Intentos del mismo origen <output for="intentos">6</output><input type="range" id="intentos" min="1" max="60" value="6"></label>
+    <label>Durante cuántos minutos <output for="minutos">20</output><input type="range" id="minutos" min="0" max="60" value="20"></label>
+    <p id="veredicto" role="status"></p>
+  </div>
+  <ul>
+    <li>Los intentos pueden ser más que los bloqueos: la consola junta en un solo registro los que llegan seguidos.</li>
+    <li>La misma alerta no se repite durante 2 horas, salvo que los intentos se tripliquen.</li>
+    <li>Si llegan muchas juntas, se muestran las tres más graves y un resumen del resto.</li>
+    <li>Varias IP de una misma red que se turnan también cuentan como un ataque prolongado.</li>
+    <li>La primera vez que lo conectás no avisa sobre lo que ya pasó.</li>
+  </ul>
+</section>
+
+<section id="configurar">
+  <h2>Configuración</h2>
+  <div class="tabla"><table>
+    <thead><tr><th>Sección</th><th>Opción</th><th>De fábrica</th></tr></thead>
+    <tbody>
+      <tr><td>Conexión</td><td>Actualizar cada, de 10 segundos a 5 minutos</td><td>30 segundos</td></tr>
+      <tr><td></td><td>Sitio, si tu consola maneja varios</td><td>default</td></tr>
+      <tr><td></td><td>País de tu red: el punto de llegada en el mapa, con dos letras</td><td>Automático</td></tr>
+      <tr><td></td><td>Guardar historial, de 1 a 90 días</td><td>30 días</td></tr>
+      <tr><td></td><td>Demostración con datos inventados</td><td>Apagada</td></tr>
+      <tr><td>Alertas</td><td>Eventos preocupantes, sospechosos y ataques prolongados, por separado</td><td>Los tres</td></tr>
+      <tr><td></td><td>Intentos mínimos de un ataque prolongado</td><td>10</td></tr>
+      <tr><td></td><td>Tiempo sostenido y ventana en la que se cuenta</td><td>10 y 60 minutos</td></tr>
+      <tr><td></td><td>No repetir la misma alerta por</td><td>120 minutos</td></tr>
+      <tr><td></td><td>Direcciones IP sin alertas</td><td>Ninguna</td></tr>
+      <tr><td>Aspecto</td><td>En la barra mostrar: bloqueos, velocidad o ambos</td><td>Ambos</td></tr>
+      <tr><td></td><td>Tamaño del texto y opacidad en el escritorio</td><td>100 % y 96 %</td></tr>
+      <tr><td></td><td>Colores del tema de Plasma</td><td>No</td></tr>
+      <tr><td></td><td>Fila de cifras y animación de ataques nuevos</td><td>Sí</td></tr>
+    </tbody>
+  </table></div>
+  <p>Conexión y Alertas valen para los dos widgets. Aspecto se elige en cada uno.</p>
+</section>
+
+<section id="seguridad">
+  <h2>Privacidad y seguridad</h2>
+  <dl>
+    <dt>Tus datos no salen de tu red</dt>
+    <dd>El widget se conecta sólo a tu consola. No tiene telemetría ni servidores intermedios. El botón <b>Ver reputación</b> abre AbuseIPDB en tu navegador, y sólo si lo presionás.</dd>
+    <dt>La API Key queda cifrada</dt>
+    <dd>Se guarda en el llavero del sistema, KWallet. Si falta <code>secret-tool</code>, queda en <code>~/.config/unifi-soc/clave</code>, legible sólo por tu usuario.</dd>
+    <dt>Sólo lee</dt>
+    <dd>No cambia nada en la consola: ni reglas, ni bloqueos, ni equipos.</dd>
+    <dt>Reconoce tu consola</dt>
+    <dd>La primera vez guarda la huella de su certificado. Si cambia, no manda la clave y te pregunta. Hacé esa primera conexión desde una red de confianza.</dd>
+    <dt>Usa rutas internas de UniFi</dt>
+    <dd>La API oficial no publica los flujos ni los bloqueos, así que el widget los lee de donde los lee la interfaz web de la consola. Ubiquiti puede cambiar esas rutas en una actualización. Si pasa, la parte afectada muestra un aviso y el resto sigue.</dd>
+  </dl>
+  <h3>Dónde guarda cada cosa</h3>
+  <div class="tabla"><table>
+    <thead><tr><th>Lugar</th><th>Contenido</th></tr></thead>
+    <tbody>
+      <tr><td><code>~/.local/share/plasma/plasmoids/</code></td><td>Los dos widgets instalados</td></tr>
+      <tr><td><code>~/.config/unifi-soc/</code></td><td>La configuración, sin la API Key</td></tr>
+      <tr><td><code>~/.local/state/unifi-soc/</code></td><td>El historial de bloqueos y alertas</td></tr>
+      <tr><td>Llavero del sistema</td><td>La API Key</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="problemas">
+  <h2>Problemas frecuentes</h2>
+  <label class="filtro">Buscar un problema <input type="search" id="filtro" placeholder="certificado, alertas, conexión" autocomplete="off"></label>
+  <div id="lista-problemas">
+    <details><summary>Falta la API Key</summary><p>Todavía no la cargaste. Creala con <a href="#clave">estos pasos</a> y pegala en la sección Conexión.</p></details>
+    <details><summary>API Key rechazada</summary><p>Está mal copiada, venció o la borraron en la consola. Creá otra y cargala con <b>Cambiar…</b>.</p></details>
+    <details><summary>La API Key no tiene permiso</summary><p>La cuenta con la que la creaste no puede ver estos datos. Creá otra con una cuenta de administrador de la consola.</p></details>
+    <details><summary>Sin conexión con la consola</summary><p>Abrí <code>https://</code> seguido de la dirección en el navegador de este mismo equipo. Si tampoco abre, el problema es de red: puede ser otra VLAN sin permiso, la VPN o una dirección equivocada.</p></details>
+    <details><summary>El certificado cambió</summary><p>Es normal si reinstalaste la consola o renovaste su certificado. En ese caso, abrí Conexión, presioná <b>Probar conexión</b> y después <b>Aceptar el certificado nuevo</b>. Si no hiciste nada de eso, averiguá por qué cambió antes de aceptarlo: alguien podría estar haciéndose pasar por tu consola.</p></details>
+    <details><summary>El llavero no respondió</summary><p>La cartera de KWallet está cerrada o espera tu contraseña. Abrila y volvé a intentar.</p></details>
+    <details><summary>El mapa no muestra «Tu red»</summary><p>Escribí tu país en Conexión, con dos letras: <code>CL</code>, <code>ES</code>, <code>MX</code>.</p></details>
+    <details><summary>El total de bloqueos no es igual a la suma de los países</summary><p>El total lo calcula la consola y las listas salen del historial del widget. Una diferencia chica es normal, porque cada uno corta el periodo en un momento distinto. El primer día puede ser mayor, hasta que se complete el historial.</p></details>
+    <details><summary>Un país aparece como desconocido</summary><p>La consola no informó de dónde viene esa dirección. El intento se cuenta igual.</p></details>
+    <details><summary>No llegan alertas</summary><p>En la sección Alertas presioná <b>Probar alerta</b>. Si no aparece, revisá que Plasma no esté en modo No molestar y que <code>notify-send</code> esté instalado.</p></details>
+    <details><summary>Llegan demasiadas alertas</summary><p>Subí los intentos mínimos o el tiempo sostenido en la sección Alertas. Para una dirección en particular, usá <b>No alertar</b> en la lista de atacantes.</p></details>
+    <details><summary>Una parte dice que cambió el formato</summary><p>Tu versión de UniFi Network responde distinto. Buscá una versión más nueva del widget o avisá en el repositorio, con el número de versión de tu consola.</p></details>
+    <details><summary>Actualicé y se ve igual</summary><p>Plasma sigue usando la versión anterior hasta que se reinicia:</p><pre><code>systemctl --user restart plasma-plasmashell.service</code></pre></details>
+    <p id="sin-problemas" hidden>No hay nada con esas palabras. Mirá el error exacto con el comando de abajo.</p>
+  </div>
+  <h3>Ver el error exacto</h3>
+  <p>Desde la carpeta del proyecto:</p>
+  <pre><code>python3 comun/code/unifi_soc.py probar</code></pre>
+</section>
+
+<section id="mantener">
+  <h2>Actualizar, reinstalar o quitar</h2>
+  <h3>Actualizar o reinstalar</h3>
+  <p>Conserva la API Key, la configuración y el historial.</p>
+  <pre><code>bash instalar.sh --reiniciar</code></pre>
+  <h3>Pasar a otro equipo</h3>
+  <p>Copiá la carpeta del proyecto, ejecutá el instalador y creá una API Key nueva para ese equipo. Así podés borrar una sin afectar a la otra.</p>
+  <h3>Quitar los widgets</h3>
+  <pre><code>bash desinstalar.sh</code></pre>
+  <p>Para borrar también la clave, la configuración y el historial de tu equipo:</p>
+  <pre><code>bash desinstalar.sh --todo</code></pre>
+  <p>Si ya no lo vas a usar, borrá además la API Key en la consola, en <b>Integrations</b>.</p>
+</section>
+</main>
+<footer><p>SOC UniFi es un proyecto independiente, con licencia GPL-3.0 o posterior. No está hecho ni respaldado por Ubiquiti.</p></footer>
+<dialog id="visor" aria-label="Captura ampliada"><button type="button">Cerrar</button><img alt=""></dialog>
+<script src="manual.js"></script>
+</body>
+</html>

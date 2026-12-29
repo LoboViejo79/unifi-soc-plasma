@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "LoboViejo79" }],
+        "Category": "System Information",
+        "Description": "Mapa de ataques, bloqueos, flujos y actividad de tu consola UniFi, en el escritorio",
+        "Icon": "security-high",
+        "Id": "io.github.loboviejo79.unifi.soc",
+        "License": "GPL-3.0-or-later",
+        "Name": "SOC UniFi",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

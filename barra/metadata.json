@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "LoboViejo79" }],
+        "Category": "System Information",
+        "Description": "Bloqueos y estado de seguridad de tu consola UniFi en la barra de tareas; al hacer clic se abre el detalle",
+        "Icon": "security-high",
+        "Id": "io.github.loboviejo79.unifi.soc.barra",
+        "License": "GPL-3.0-or-later",
+        "Name": "SOC UniFi en la barra",
+        "Version": "1.0.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

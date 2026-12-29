@@ -1,0 +1,99 @@
+:root {
+  color-scheme: light dark;
+  --fondo: #ffffff; --plano: #f3f6fa; --linea: #d3dde8; --texto: #14202e; --suave: #51637a; --acento: #0f62c0; --elegido: #dceafb;
+  --codigo: #0e1825; --codigo-texto: #dbe6f2; --bien: #1d8a3f; --medio: #a86f00; --serio: #c25a22; --grave: #c5363a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0e1825; --plano: #142132; --linea: #263a53; --texto: #e9eff6; --suave: #9db0c6; --acento: #6bb0ff; --elegido: #1d3f6b;
+    --codigo: #0a111b; --bien: #2fb457; --medio: #fbb315; --serio: #f18a59; --grave: #ee5253;
+  }
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-padding-top: 78px }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 16.5px/1.65 "Noto Sans", system-ui, sans-serif }
+a { color: var(--acento); text-underline-offset: 3px }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 4px }
+code, pre { font-family: "Noto Sans Mono", "Hack", ui-monospace, monospace; font-size: .9em }
+code { background: var(--plano); border-radius: 4px; padding: 1px 5px; overflow-wrap: anywhere }
+pre { position: relative; background: var(--codigo); color: var(--codigo-texto); padding: 15px 100px 15px 18px; border-radius: 8px; margin: 12px 0; max-width: 860px; font-size: 14.5px }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; white-space: pre-wrap }
+pre button { position: absolute; top: 8px; right: 8px; background: transparent; color: inherit; border-color: #3a5474; font: 13.5px/1.4 "Noto Sans", system-ui, sans-serif }
+kbd { border: 1px solid var(--linea); border-radius: 4px; padding: 0 6px; background: var(--plano); font: inherit; font-size: .9em }
+button, select, input[type=text], input[type=search] { font: inherit; font-size: 15px; color: var(--texto); background: var(--fondo); border: 1px solid var(--linea); border-radius: 6px; padding: 7px 12px }
+button { cursor: pointer } button:hover { border-color: var(--acento) }
+.saltar { position: fixed; left: 8px; top: -60px; z-index: 9; background: var(--acento); color: var(--fondo); padding: 8px 14px; border-radius: 6px }
+.saltar:focus { top: 8px }
+.cabeza { position: sticky; top: 0; z-index: 5; background: var(--fondo); border-bottom: 1px solid var(--linea); display: flex; align-items: center; gap: 28px; padding: 0 max(24px, calc((100vw - 1192px) / 2)); height: 60px }
+.marca { font-weight: 650; color: var(--texto); text-decoration: none; white-space: nowrap }
+.cabeza nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-left: auto }
+.cabeza nav a { color: var(--suave); text-decoration: none; padding: 6px 11px; border-radius: 6px; font-size: 15px; white-space: nowrap }
+.cabeza nav a:hover { color: var(--texto) }
+.cabeza nav a[aria-current] { background: var(--elegido); color: var(--texto) }
+main { max-width: 1240px; margin: 0 auto; padding: 0 24px }
+main > section { padding: 60px 0 0 }
+p, ul, ol, dl { max-width: 74ch }
+h1 { font-size: clamp(32px, 4.2vw, 50px); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 20px; text-wrap: balance }
+h2 { font-size: 31px; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 14px }
+h3 { font-size: 19.5px; line-height: 1.35; margin: 34px 0 8px }
+li { margin: 7px 0 }
+figure { margin: 0 } figcaption { color: var(--suave); font-size: 14.5px; margin-top: 8px }
+img { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--linea) }
+figure img { cursor: zoom-in }
+.portada { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; padding-top: 52px }
+.guia { font-size: 18.5px; color: var(--suave) }
+.camino { padding-left: 1.3em; font-size: 17.5px }
+.fichas { margin: 18px 0 }
+.pestanas { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--linea); margin-bottom: 18px }
+.pestanas button { border: 0; border-bottom: 3px solid transparent; border-radius: 6px 6px 0 0; background: none; color: var(--suave); padding: 9px 14px; margin-bottom: -1px; font-size: 16px }
+.pestanas button[aria-selected=true] { color: var(--texto); border-bottom-color: var(--acento); font-weight: 600 }
+.armador fieldset { border: 1px solid var(--linea); border-radius: 8px; padding: 12px 18px 16px; max-width: 860px; margin: 0 }
+.armador legend { font-weight: 600; padding: 0 6px }
+.armador label { display: block; padding: 5px 0 }
+.armador input[type=checkbox] { width: 17px; height: 17px; margin-right: 8px; vertical-align: -3px; accent-color: var(--acento) }
+.enlinea input { margin-left: 8px; width: 13em }
+.pasos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 48px; align-items: start; margin-top: 22px }
+.pasos ol { margin: 0; padding: 0; list-style: none; counter-reset: paso }
+.pasos li { counter-increment: paso; position: relative; margin: 0; padding: 12px 14px 12px 56px; border-radius: 8px; cursor: pointer }
+.pasos li::before { content: counter(paso); position: absolute; left: 14px; top: 12px; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--linea); display: grid; place-items: center; font-weight: 600; font-size: 15px }
+.pasos li.activo { background: var(--plano) } .pasos li.activo::before { background: var(--acento); border-color: var(--acento); color: var(--fondo) }
+.replica { position: sticky; top: 84px; border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; background: var(--plano); font-size: 14.5px }
+.replica p { margin: 0; padding: 10px 14px; color: var(--suave); font-size: 13.5px; border-top: 1px solid var(--linea) }
+.replica [data-zona] { transition: box-shadow .2s; border-radius: 6px }
+.replica .ahora { box-shadow: 0 0 0 3px var(--acento) }
+.r-dir { margin: 12px; padding: 6px 12px; background: var(--fondo); border: 1px solid var(--linea) }
+.r-cuerpo { display: grid; grid-template-columns: 116px 1fr; background: var(--fondo); border-top: 1px solid var(--linea) }
+.r-menu { display: grid; align-content: start; gap: 6px; padding: 14px 10px; border-right: 1px solid var(--linea); color: var(--suave) }
+.r-menu span { padding: 4px 8px } .r-menu [data-zona] { color: var(--texto); background: var(--elegido); font-weight: 600 }
+.r-hoja { padding: 16px; display: grid; gap: 14px }
+.r-hoja > div:not(.r-boton):not(.r-campo) { display: grid; gap: 12px }
+.r-campo { border: 1px solid var(--linea); border-radius: 6px; padding: 5px 12px 7px } .r-campo small { display: block; color: var(--suave) }
+.r-boton { justify-self: start; border: 1px solid var(--acento); color: var(--acento); border-radius: 6px; padding: 6px 14px; font-weight: 600 }
+.r-fuerte { justify-self: end; background: var(--acento); color: var(--fondo) }
+.aviso { border: 1px solid var(--serio); border-radius: 8px; padding: 14px 20px; margin: 30px 0 0; max-width: 860px }
+.aviso h3 { margin: 0 0 4px } .aviso p { margin: 0 }
+.dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 48px; align-items: start; margin-bottom: 18px }
+.dos ol { padding-left: 1.4em; margin: 0 } .dos li { margin: 0 0 14px }
+.suelta { margin: 18px 0 }
+.estados { list-style: none; padding: 0 }
+.estados li { padding-left: 26px; position: relative } .estados li::before { content: ""; position: absolute; left: 0; top: 7px; width: 14px; height: 14px; border-radius: 4px; background: var(--c) } .estados b { display: inline-block; min-width: 5em }
+.bien { --c: var(--bien) } .medio { --c: var(--medio) } .serio { --c: var(--serio) } .grave { --c: var(--grave) } .nada { --c: var(--suave) }
+.simulador { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; border: 1px solid var(--linea); border-radius: 8px; padding: 18px 20px; max-width: 960px; margin: 18px 0 }
+.simulador label { display: grid; gap: 8px; align-content: start; font-size: 15px; position: relative }
+.simulador input { width: 100%; accent-color: var(--acento) } .simulador output { position: absolute; right: 0; top: 0; font-weight: 650 }
+#veredicto { grid-column: 1 / -1; margin: 0; padding: 12px 16px; border-radius: 6px; background: var(--plano); border-left: 5px solid var(--c); max-width: none; min-height: 3.2em }
+.tabla { overflow-x: auto; margin: 16px 0 } table { border-collapse: collapse; width: 100%; max-width: 960px }
+th, td { text-align: left; vertical-align: top; padding: 10px 20px 10px 0; border-bottom: 1px solid var(--linea) } th { color: var(--suave); font-weight: 600; font-size: 15px } td:first-child { font-weight: 600; white-space: nowrap }
+dt { font-weight: 650; margin-top: 18px } dd { margin: 3px 0 0 }
+details { border-bottom: 1px solid var(--linea); max-width: 860px } summary { padding: 13px 4px; cursor: pointer; font-weight: 600 } details p { margin: 0 4px 16px }
+.filtro { display: block; margin: 16px 0 10px } .filtro input { margin-left: 10px; width: min(24em, 100%) }
+footer { max-width: 1240px; margin: 70px auto 0; padding: 22px 24px 50px; color: var(--suave); font-size: 15px; border-top: 1px solid var(--linea) }
+dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh } dialog::backdrop { background: rgb(4 10 20 / .86) }
+dialog img { max-height: 90vh; width: auto; border: 0 } dialog button { display: block; margin: 0 0 8px auto }
+@media (max-width: 960px) {
+  .portada, .pasos, .dos { grid-template-columns: minmax(0, 1fr); gap: 26px }
+  .replica { position: static } .simulador { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 600px) { body { font-size: 16px } .cabeza { gap: 12px; padding: 0 14px } main { padding: 0 16px } main > section { padding-top: 46px } td:first-child { white-space: normal } .enlinea input, .filtro input { display: block; margin: 6px 0 0 } }
+@media print { .cabeza, dialog, .replica, .pestanas, pre button { display: none } [data-ficha] { display: block !important } }
